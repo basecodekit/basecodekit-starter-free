@@ -18,9 +18,5 @@ export interface ArchetypeSlots {
   faq: ComponentType<FaqSlotProps>;
 }
 
-/** Render order of the landing page's slots. */
-export const SLOT_ORDER = [
-  "hero",
-  "features",
-  "faq",
-] as const;
+// The order the slots render in comes from `landingContent.sections`
+// (see `./sections.ts`), not from the archetype.

@@ -120,6 +120,12 @@
   }
 }
 
+/* One step past Tailwind's largest container (7xl = 80rem): the width of
+ * every signed-in page (components/dashboard/page-container.ts). */
+@theme {
+  --container-9xl: 96rem;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

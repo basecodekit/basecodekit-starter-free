@@ -35,9 +35,29 @@ export type FeatureIconName =
 
 
 
+/**
+ * A section the landing page can show. The built-in ones draw their copy
+ * from the matching `LandingContent` block, which other code reads too, and
+ * the layout archetype picks the component that draws them.
+ */
+export type LandingSectionType =
+  | "hero"
+  | "features"
+  | "faq";
+
+export interface LandingSection {
+  type: LandingSectionType;
+}
+
 /** Everything the landing page says, per slot. Slots render this and
  * nothing else, so copy changes never touch components. */
 export interface LandingContent {
+  /**
+   * Which sections the page shows, top to bottom. Leave it out for the
+   * default order (`DEFAULT_SECTIONS` in `src/core/layout/sections.ts`).
+   * A type may appear once: each section is a link target (`#features`).
+   */
+  sections?: LandingSection[];
   hero: {
     eyebrow: string;
     headline: string;

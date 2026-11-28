@@ -1,11 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { landingContent } from "@/config/landing.config";
-import type { LayoutArchetype, StylePack } from "@/types/config";
+import type { LandingContent, LayoutArchetype, StylePack } from "@/types/config";
 import { LayoutRenderer } from "./LayoutRenderer";
 import { layoutRegistry } from "./registry";
 import { STYLE_PACK_COLOR_SCHEME } from "./style-packs";
-import { SLOT_ORDER } from "./types";
+import { DEFAULT_SECTIONS } from "./sections";
 
 /** Phase 5's acceptance matrix, rendered on the server: every archetype ×
  * style pack × business mode resolves and renders through LayoutRenderer. */
@@ -39,8 +39,8 @@ describe("LayoutRenderer", () => {
       expect(html).toContain(`data-style-pack="${combination.stylePack}"`);
       expect(html).toContain(`data-archetype="${combination.archetype}"`);
 
-      // Every slot, in SLOT_ORDER.
-      const positions = SLOT_ORDER.map((slot) => html.indexOf(`id="${slot}-heading"`));
+      // Every default section, in order.
+      const positions = DEFAULT_SECTIONS.map(({ type }) => html.indexOf(`id="${type}-heading"`));
       expect(positions.every((position) => position >= 0)).toBe(true);
       expect([...positions].sort((a, b) => a - b)).toEqual(positions);
 
@@ -61,4 +61,30 @@ describe("LayoutRenderer", () => {
     }
   });
 
+
+  describe("sections from config", () => {
+    const withSections = (sections: LandingContent["sections"]) =>
+      renderToStaticMarkup(
+        <LayoutRenderer layout={{ archetype: "saas-hero", stylePack: "minimal" }} content={{ ...landingContent, sections }} />,
+      );
+    const order = (html: string, types: string[]) => types.map((type) => html.indexOf(`id="${type}-heading"`));
+
+    it("renders the listed sections in the listed order", () => {
+      const html = withSections([{ type: "hero" }, { type: "faq" }, { type: "features" }]);
+      const [hero, faq, features] = order(html, ["hero", "faq", "features"]);
+      expect(hero).toBeGreaterThanOrEqual(0);
+      expect(hero).toBeLessThan(faq);
+      expect(faq).toBeLessThan(features);
+    });
+
+    it("leaves out unlisted sections and their header links", () => {
+      const html = withSections([{ type: "hero" }, { type: "faq" }]);
+      expect(html).not.toContain('id="features-heading"');
+      expect(html).not.toContain('href="#features"');
+    });
+
+    it("refuses a section listed twice", () => {
+      expect(() => withSections([{ type: "hero" }, { type: "hero" }])).toThrow(/lists "hero" twice/);
+    });
+  });
 });

@@ -5,6 +5,10 @@ import type { LandingContent } from "@/types/config";
  * selects. Replace it with your own product's — every slot reads from here.
  */
 export const landingContent: LandingContent = {
+  // Which sections show, top to bottom. Left out, it's the default order
+  // (`DEFAULT_SECTIONS` in src/core/layout/sections.ts). To drop or reorder
+  // one, list them, e.g.
+  // sections: [{ type: "hero" }, { type: "faq" }, { type: "features" }],
   hero: {
     eyebrow: "Next.js starter for SaaS products",
     headline: "Ship the product, not the plumbing.",

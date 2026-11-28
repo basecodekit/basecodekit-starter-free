@@ -7,12 +7,12 @@ import { HeaderAuthLinks } from "@/components/header-auth-links";
 import type { LandingContent, LayoutConfig } from "@/types/config";
 import { layoutRegistry } from "./registry";
 import { StylePackProvider } from "./style-pack-context";
-import { SLOT_ORDER } from "./types";
+import { hasSection, resolveSections } from "./sections";
 
 /**
  * Renders the landing page for the configured archetype and style pack:
- * resolves the archetype's registry entry and renders each slot in
- * `SLOT_ORDER`. `data-style-pack` scopes the pack's CSS variables to this
+ * resolves the archetype's registry entry and renders the sections
+ * `landingContent.sections` lists (the default order when it's left out). `data-style-pack` scopes the pack's CSS variables to this
  * subtree, so `/dev/preview` can show any combination on one page.
  *
  * Every prop defaults to the project's config; overrides exist for the
@@ -26,6 +26,7 @@ export function LayoutRenderer({
   content?: LandingContent;
 }) {
   const slots = layoutRegistry[layout.archetype];
+  const sections = resolveSections(content);
 
   return (
     <StylePackProvider stylePack={layout.stylePack}>
@@ -40,23 +41,25 @@ export function LayoutRenderer({
               <BrandMark />
             </Link>
             <div className="flex items-center gap-1 sm:gap-2">
-              <a href="#features" className="hidden px-3 text-sm text-muted-foreground hover:text-foreground sm:inline">
-                Features
-              </a>
+              {hasSection(sections, "features") && (
+                <a href="#features" className="hidden px-3 text-sm text-muted-foreground hover:text-foreground sm:inline">
+                  Features
+                </a>
+              )}
               <HeaderAuthLinks />
             </div>
           </nav>
         </header>
 
         <main className="flex-1">
-          {SLOT_ORDER.map((slot) => {
-            switch (slot) {
+          {sections.map(({ type }) => {
+            switch (type) {
               case "hero":
-                return <slots.hero key={slot} content={content.hero} />;
+                return <slots.hero key={type} content={content.hero} />;
               case "features":
-                return <slots.features key={slot} content={content.features} />;
+                return <slots.features key={type} content={content.features} />;
               case "faq":
-                return <slots.faq key={slot} content={content.faq} />;
+                return <slots.faq key={type} content={content.faq} />;
             }
           })}
         </main>

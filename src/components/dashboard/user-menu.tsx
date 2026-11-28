@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { MenuDisclosure } from "@/components/ui/menu-disclosure";
 import { authClient } from "@/lib/auth-client";
 
 /** Account menu: who's signed in, which org, a link to the account page, the light/dark switch,
- * and sign out. A native `<details>` disclosure — keyboard-accessible with no extra state.
+ * and sign out. A native `<details>` disclosure that also closes on an outside click or Escape.
  * `accountHref` lets the preview point the link back into itself. */
 export function UserMenu({
   name,
@@ -32,7 +33,7 @@ export function UserMenu({
   }
 
   return (
-    <details className="group relative">
+    <MenuDisclosure className="group relative">
       <summary
         aria-label="Account menu"
         className="flex cursor-pointer list-none items-center gap-2 rounded-full p-0.5 [&::-webkit-details-marker]:hidden"
@@ -66,6 +67,6 @@ export function UserMenu({
           Sign out
         </button>
       </div>
-    </details>
+    </MenuDisclosure>
   );
 }
