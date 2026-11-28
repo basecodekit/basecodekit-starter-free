@@ -115,6 +115,15 @@ describe("POST /api/org/invites", () => {
     expect(response.status).toBe(400);
   });
 
+  it("rejects an email a mailer would read as several addresses", async () => {
+    const { ownerCookie } = await createOrgAsOwner(`Acme ${crypto.randomUUID()}`);
+    for (const email of ["x,victim@example.com", "x@example.com;victim@example.com", "Name <victim@example.com>", "a\r\nbcc:victim@example.com"]) {
+      const response = await POST(jsonRequest(INVITES_URL, { method: "POST", cookie: ownerCookie, body: { email, role: "member" } }));
+      expect(response.status, email).toBe(400);
+    }
+    expect(sendOrgInviteEmail).not.toHaveBeenCalled();
+  });
+
   it("immediately loses access once the acting admin's membership row is removed, even with the same still-valid session cookie", async () => {
     const { organization } = await createOrgAsOwner(`Acme ${crypto.randomUUID()}`);
     const { cookie: adminCookie, user: adminUser } = await signUpAndGetCookie(

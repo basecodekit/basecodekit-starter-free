@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui";
+import type { ChecklistStep } from "@/core/onboarding/checklist";
 import type { OrgRole } from "@/db/models";
+import { GettingStarted } from "./getting-started";
 
 const card = "rounded-xl border bg-card p-6 text-card-foreground shadow-card backdrop-blur-surface";
 const ORG_INTRO = "Everything here — your team and its settings — belongs to an organization.";
@@ -25,10 +27,14 @@ export interface DashboardOverviewProps {
   orgName: string;
   role: OrgRole;
   members: number;
+  /** The "Getting started" steps (`checklistFor`); `null` hides the card. */
+  checklist?: ChecklistStep[] | null;
   /** Preview only: where the section links go. */
   hrefs?: {
     settings: string;
     members?: string;
+    /** A step's real path → the preview's URL for it. */
+    steps?: Partial<Record<string, string>>;
   };
 }
 
@@ -39,6 +45,7 @@ export function DashboardOverview({
   orgName,
   role,
   members,
+  checklist,
   hrefs,
 }: DashboardOverviewProps) {
 
@@ -50,6 +57,8 @@ export function DashboardOverview({
           {orgName} · <span className="capitalize">{role}</span>
         </p>
       </div>
+
+      {checklist && <GettingStarted steps={checklist} className={card} hrefs={hrefs?.steps} />}
 
       <div className="grid gap-4 sm:grid-cols-2">
 

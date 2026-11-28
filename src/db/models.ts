@@ -55,3 +55,12 @@ export interface UserRecord {
   name: string;
   email: string;
 }
+
+/** One stored email choice (`notification_preferences`). Topics without a
+ * row use their default; see `src/core/account/notifications.ts`. */
+export interface NotificationPreference {
+  topic: string;
+  enabled: boolean;
+  /** ISO 8601: when the choice was last made. */
+  updatedAt: string;
+}

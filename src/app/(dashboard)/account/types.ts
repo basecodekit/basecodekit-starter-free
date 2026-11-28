@@ -1,3 +1,5 @@
+import type { NotificationSetting } from "@/core/account/notifications";
+
 /** What the account page shows, loaded by `src/core/account/*` and made up
  * by `/dev/preview/dashboard`. Plain data, so both layouts' views and the
  * preview share it. Dates are ISO strings. */
@@ -45,6 +47,8 @@ export interface AccountViewProps {
   security: AccountSecurity;
   sessions: AccountSession[];
   deletion: AccountDeletion;
+  /** Optional email, each with the person's choice or its default. */
+  notifications: NotificationSetting[];
   /** Avatar uploads need object storage (`isStorageConfigured()`). */
   uploadsEnabled: boolean;
   /** `?tab=`, for layouts that split the page into sections. */

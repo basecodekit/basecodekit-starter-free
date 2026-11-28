@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { DASHBOARD_VIEWS } from "@/components/dashboard/layouts";
 import { CreateOrgPrompt } from "@/components/dashboard/overview";
 import { dashboardLayout } from "@/config/layout.config";
-import { countMembers } from "@/db/repo";
+import { checklistFor } from "@/core/onboarding/checklist";
+import { countMembers, listInvites } from "@/db/repo";
 import { requireOrgAccess } from "@/lib/require-org-access";
 
 /** Signed-in home: the org at a glance, with a way into each section. Where
@@ -20,7 +21,12 @@ export default async function DashboardPage() {
   }
 
   const orgId = access.organization.id;
-  const members = await countMembers(orgId);
+  const [members, invites] = await Promise.all([countMembers(orgId), listInvites(orgId)]);
+  const checklist = checklistFor(access.membership.role, {
+    members,
+    pendingInvites: invites.filter((invite) => !invite.acceptedAt).length,
+    hasLogo: access.organization.logoKey !== null,
+  });
 
   const { Overview } = DASHBOARD_VIEWS[dashboardLayout];
   return (
@@ -29,6 +35,7 @@ export default async function DashboardPage() {
       orgName={access.organization.name}
       role={access.membership.role}
       members={members}
+      checklist={checklist}
     />
   );
 }

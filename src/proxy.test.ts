@@ -80,6 +80,7 @@ describe("proxy CSRF guard on API routes", () => {
     }
   });
 
+
   it("covers every API route that changes state", () => {
     const mutating = (readdirSync(API_DIR, { recursive: true }) as string[])
       .filter((file) => file.endsWith("route.ts"))

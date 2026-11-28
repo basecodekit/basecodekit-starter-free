@@ -128,3 +128,17 @@ test("deletes the account, and the org it was the only member of", async ({ page
   expect(await (await page.request.get("/api/auth/get-session")).json()).toBeNull();
   expect((await signIn(page.request, email)).ok()).toBe(false);
 });
+
+test("product updates are off until opted in, and the choice is kept", async ({ page }) => {
+  await signUp(page.request);
+  await openSection(page, "notifications");
+
+  const updates = page.getByRole("switch", { name: "Product updates" });
+  await expect(updates).toHaveAttribute("aria-checked", "false");
+  await updates.click();
+  await expect(page.getByText(/You agreed on/)).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("switch", { name: "Product updates" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("Approvals when you change your email address")).toBeVisible();
+});

@@ -18,12 +18,12 @@ bun run dev                  # http://localhost:3355
 
 | Variables | Turns on |
 | --- | --- |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Magic links, invites, email-change confirmation |
+| `RESEND_API_KEY` or `SMTP_HOST` / `_PORT` / `_USER` / `_PASSWORD`, plus `EMAIL_FROM` | Magic links, invites, email-change confirmation, alerts |
 | `GOOGLE_CLIENT_ID` / `_SECRET`, `GITHUB_CLIENT_ID` / `_SECRET` | OAuth sign-in |
 | `R2_*` | Logo and avatar uploads (Cloudflare R2) |
 | `SENTRY_DSN` | Error alerts |
 
-`.env.example` documents every variable. Without `RESEND_API_KEY`, anything that sends an email (magic links, invites) fails with an error. A free Resend key with the default `onboarding@resend.dev` sender is enough locally, but that sender only delivers to your own Resend account's address.
+`.env.example` documents every variable. Without an email provider, anything that sends an email (magic links, invites) fails with an error. A free Resend key with the default `onboarding@resend.dev` sender is enough locally, but that sender only delivers to your own Resend account's address. To use your own mail server or another provider instead, set the `SMTP_*` variables: when `SMTP_HOST` is set, email goes over SMTP (`EMAIL_PROVIDER` chooses explicitly when both are set).
 
 Optional: `bun run db:seed` creates a demo organization and its owner, who signs in as `owner@example.com` / `seed-owner-password-1!`.
 
@@ -83,7 +83,7 @@ It is a standard Next.js app (`bun run build`, then `bun run start`), so it runs
 2. Set `BETTER_AUTH_URL` to the public origin, e.g. `https://yourapp.com`. Production refuses to start without it, and passkeys are tied to it (see above).
 3. Set a new `BETTER_AUTH_SECRET` (`openssl rand -base64 32`); never reuse the dev one.
 4. Run the migrations against that database before the first start.
-5. Set `RESEND_API_KEY` and an `EMAIL_FROM` on a domain verified in Resend, plus any OAuth, R2 and Sentry variables you use. OAuth apps need the production callback URL `https://yourapp.com/api/auth/callback/<provider>`.
+5. Set `RESEND_API_KEY` and an `EMAIL_FROM` on a domain verified in Resend (or the `SMTP_*` variables and an `EMAIL_FROM` your mail server may send as), plus any OAuth, R2 and Sentry variables you use. OAuth apps need the production callback URL `https://yourapp.com/api/auth/callback/<provider>`.
 6. Serve it over HTTPS. On your own server, put a reverse proxy in front and keep the app's port private (`127.0.0.1:3355`, as above; Docker's published ports bypass firewalls such as ufw). The proxy must **replace** `X-Forwarded-For` with the client's address, not append to it: sign-in rate limits are per IP, and an appended, client-supplied value would put every visitor in one shared bucket. With nginx:
    ```nginx
    location / {

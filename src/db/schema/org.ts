@@ -1,4 +1,4 @@
-import { pgTable, pgEnum, text, timestamp, uniqueIndex, index } from "drizzle-orm/pg-core";
+import { pgTable, pgEnum, text, timestamp, uniqueIndex, index, boolean, primaryKey } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { user } from "./auth";
 
@@ -154,4 +154,29 @@ export const organizationMembers = pgTable(
     // don't lead with `org_id`.
     index("organization_members_user_id_idx").on(table.userId),
   ],
+);
+
+/**
+ * Each person's choices about optional email, one row per topic they've
+ * touched. A topic with no row uses its default from
+ * `src/core/account/notifications.ts`, so adding a topic needs no
+ * migration. Mail that's part of using the app (sign-in links, invites,
+ * receipts) has no topic and can't be turned off.
+ *
+ * For a marketing topic `enabled = true` is the person's consent, and
+ * `updated_at` records when they gave it (GDPR asks for both).
+ */
+export const notificationPreferences = pgTable(
+  "notification_preferences",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    topic: text("topic").notNull(),
+    enabled: boolean("enabled").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (table) => [primaryKey({ name: "notification_preferences_pkey", columns: [table.userId, table.topic] })],
 );

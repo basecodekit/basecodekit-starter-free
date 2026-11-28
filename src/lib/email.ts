@@ -1,15 +1,19 @@
-import { Resend } from "resend";
 import { MagicLinkEmail } from "@/emails/magic-link";
 import { OrgInviteEmail } from "@/emails/org-invite";
 import { VerifyEmail } from "@/emails/verify-email";
 import { siteConfig } from "@/config/site.config";
 import { brand } from "@/core/brand";
 
-let resend: Resend | undefined;
+import { emailFrom, sendEmail } from "@/lib/mailer";
 
-function getResendClient() {
-  resend ??= new Resend(process.env.RESEND_API_KEY);
-  return resend;
+/** Sends one message, naming what failed so the caller's log says which
+ * email it was. Which provider carries it is `src/lib/mailer.ts`'s job. */
+async function deliver(what: string, message: Omit<Parameters<typeof sendEmail>[0], "from">): Promise<void> {
+  try {
+    await sendEmail({ from: emailFrom(), ...message });
+  } catch (error) {
+    throw new Error(`Failed to send ${what}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
 }
 
 export async function sendMagicLinkEmail({
@@ -19,8 +23,7 @@ export async function sendMagicLinkEmail({
   email: string;
   url: string;
 }) {
-  const { error } = await getResendClient().emails.send({
-    from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
+  await deliver("magic link email", {
     to: email,
     subject: `Sign in to ${siteConfig.name}`,
     react: MagicLinkEmail({
@@ -29,15 +32,10 @@ export async function sendMagicLinkEmail({
       brand: brand.email,
     }),
   });
-
-  if (error) {
-    throw new Error(`Failed to send magic link email: ${error.message}`);
-  }
 }
 
 export async function sendVerifyEmail({ email, url }: { email: string; url: string }) {
-  const { error } = await getResendClient().emails.send({
-    from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
+  await deliver("verification email", {
     to: email,
     subject: `Confirm your email for ${siteConfig.name}`,
     react: VerifyEmail({
@@ -49,16 +47,11 @@ export async function sendVerifyEmail({ email, url }: { email: string; url: stri
       brand: brand.email,
     }),
   });
-
-  if (error) {
-    throw new Error(`Failed to send verification email: ${error.message}`);
-  }
 }
 
 /** Goes to the address being replaced: the change only goes on once it's approved. */
 export async function sendChangeEmailApproval({ email, newEmail, url }: { email: string; newEmail: string; url: string }) {
-  const { error } = await getResendClient().emails.send({
-    from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
+  await deliver("email change approval", {
     to: email,
     subject: `Approve your email change for ${siteConfig.name}`,
     react: VerifyEmail({
@@ -70,10 +63,6 @@ export async function sendChangeEmailApproval({ email, newEmail, url }: { email:
       brand: brand.email,
     }),
   });
-
-  if (error) {
-    throw new Error(`Failed to send email change approval: ${error.message}`);
-  }
 }
 
 export async function sendOrgInviteEmail({
@@ -90,8 +79,7 @@ export async function sendOrgInviteEmail({
   orgLogoUrl?: string | null;
   inviterName: string;
 }) {
-  const { error } = await getResendClient().emails.send({
-    from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
+  await deliver("org invite email", {
     to: email,
     subject: `${inviterName} invited you to join ${orgName} on ${siteConfig.name}`,
     react: OrgInviteEmail({
@@ -103,9 +91,5 @@ export async function sendOrgInviteEmail({
       inviterName,
     }),
   });
-
-  if (error) {
-    throw new Error(`Failed to send org invite email: ${error.message}`);
-  }
 }
 

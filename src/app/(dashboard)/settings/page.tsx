@@ -36,6 +36,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const members = await listMembers(access.organization.id);
 
 
+
   const { Settings } = DASHBOARD_VIEWS[dashboardLayout];
   return (
     <Settings

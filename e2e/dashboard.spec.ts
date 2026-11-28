@@ -126,3 +126,17 @@ test("signing out from the account menu ends the session", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page).toHaveURL(`/login?callbackURL=${encodeURIComponent("/dashboard")}`);
 });
+
+test("a new org's owner gets a getting-started checklist that links to each step", async ({ page }) => {
+  await signUp(page, { withOrg: true });
+  await page.goto("/dashboard");
+
+  const card = page.getByTestId("getting-started");
+  await expect(card.getByRole("heading", { name: "Getting started" })).toBeVisible();
+  await expect(card.getByText("0 of", { exact: false })).toBeVisible();
+  const invite = card.getByRole("listitem").filter({ hasText: "Invite a teammate" });
+  await expect(invite).toHaveAttribute("data-done", "false");
+  await invite.getByRole("link", { name: "Start" }).click();
+  await expect(page).toHaveURL("/settings?tab=members");
+});
+

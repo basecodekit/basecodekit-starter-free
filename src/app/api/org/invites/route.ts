@@ -6,7 +6,10 @@ import { orgAccessErrorResponse, requireOrgAccess } from "@/lib/require-org-acce
 import { sendOrgInviteEmail } from "@/lib/email";
 import { orgLogoUrl } from "@/lib/storage";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// No commas, semicolons, angle brackets or quotes: a mailer reads those as
+// an address list, so "x,someone@else.com" would reach someone@else.com.
+const EMAIL_PART = String.raw`[^\s@,;<>"()\\\x00-\x1f]+`;
+const EMAIL_PATTERN = new RegExp(`^${EMAIL_PART}@${EMAIL_PART}\\.${EMAIL_PART}$`);
 const INVITE_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
 const EMAIL_ERROR = "A valid email is required.";
 

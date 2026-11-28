@@ -5,7 +5,9 @@ import { dashboardLayout } from "@/config/layout.config";
 import { loadAccountDeletion } from "@/core/account/deletion";
 import { loadAccountProfile } from "@/core/account/profile";
 import { loadAccountSecurity } from "@/core/account/security";
+import { resolveNotificationSettings } from "@/core/account/notifications";
 import { loadAccountSessions } from "@/core/account/sessions";
+import { listNotificationPreferences } from "@/db/repo";
 import { auth } from "@/lib/auth";
 import { isStorageConfigured } from "@/lib/storage";
 
@@ -22,11 +24,12 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   }
   const { user } = session;
 
-  const [profile, security, sessions, deletion] = await Promise.all([
+  const [profile, security, sessions, deletion, notifications] = await Promise.all([
     loadAccountProfile(user),
     loadAccountSecurity(requestHeaders, user.id),
     loadAccountSessions(requestHeaders, session.session.id),
     loadAccountDeletion(user.id),
+    listNotificationPreferences(user.id).then(resolveNotificationSettings),
   ]);
 
   const { Account } = DASHBOARD_VIEWS[dashboardLayout];
@@ -36,6 +39,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       security={security}
       sessions={sessions}
       deletion={deletion}
+      notifications={notifications}
       uploadsEnabled={isStorageConfigured()}
       tab={(await searchParams).tab}
     />

@@ -1,8 +1,9 @@
-import { and, asc, count, eq, isNull } from "drizzle-orm";
+import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type {
   MemberListItem,
   MembershipWithOrg,
+  NotificationPreference,
   Organization,
   OrganizationInvite,
   OrganizationMember,
@@ -300,4 +301,27 @@ export async function deleteUserWithSoleOwnedOrg(
     await tx.delete(schema.user).where(eq(schema.user.id, userId));
     return { ok: true, deletedOrg: owned ?? null } as const;
   });
+}
+
+/** The user's stored email choices, one per topic they've touched. */
+export async function listNotificationPreferences(userId: string): Promise<NotificationPreference[]> {
+  return db
+    .select({
+      topic: schema.notificationPreferences.topic,
+      enabled: schema.notificationPreferences.enabled,
+      updatedAt: schema.notificationPreferences.updatedAt,
+    })
+    .from(schema.notificationPreferences)
+    .where(eq(schema.notificationPreferences.userId, userId));
+}
+
+/** Stores one choice, replacing any earlier one for the topic. */
+export async function setNotificationPreference(userId: string, topic: string, enabled: boolean): Promise<void> {
+  await db
+    .insert(schema.notificationPreferences)
+    .values({ userId, topic, enabled })
+    .onConflictDoUpdate({
+      target: [schema.notificationPreferences.userId, schema.notificationPreferences.topic],
+      set: { enabled, updatedAt: sql`CURRENT_TIMESTAMP` },
+    });
 }
