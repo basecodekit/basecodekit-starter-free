@@ -1,6 +1,7 @@
 import { MagicLinkEmail } from "@/emails/magic-link";
 import { OrgInviteEmail } from "@/emails/org-invite";
 import { VerifyEmail } from "@/emails/verify-email";
+import { SupportRequestEmail } from "@/emails/support-request";
 import { siteConfig } from "@/config/site.config";
 import { brand } from "@/core/brand";
 
@@ -93,3 +94,21 @@ export async function sendOrgInviteEmail({
   });
 }
 
+
+/** A Help page message, to the app's support inbox. Replies go to the
+ * person who wrote. The subject line is prefixed so it's easy to filter. */
+export async function sendSupportRequestEmail(input: {
+  to: string;
+  fromName: string;
+  fromEmail: string;
+  orgName: string | null;
+  subject: string;
+  message: string;
+}) {
+  await deliver("support request", {
+    to: input.to,
+    replyTo: input.fromEmail,
+    subject: `[${siteConfig.name} support] ${input.subject}`,
+    react: SupportRequestEmail({ siteName: siteConfig.name, brand: brand.email, ...input }),
+  });
+}

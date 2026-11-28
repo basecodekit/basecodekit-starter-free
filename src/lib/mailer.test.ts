@@ -51,6 +51,20 @@ describe("email adapters", () => {
     expect(sent[0].text).not.toContain("<");
   });
 
+  it("SMTP sets Reply-To when the message has one", async () => {
+    const transport = nodemailer.createTransport({ jsonTransport: true });
+    const sent: { replyTo?: unknown }[] = [];
+    const adapter = new SmtpEmailAdapter({
+      sendMail: async (mail: Parameters<typeof transport.sendMail>[0]) => {
+        const info = await transport.sendMail(mail);
+        sent.push(JSON.parse(info.message as unknown as string));
+        return info;
+      },
+    } as never);
+    await adapter.send({ ...message, replyTo: "asker@example.com" });
+    expect(JSON.stringify(sent[0].replyTo)).toContain("asker@example.com");
+  });
+
   it("both report a refusal as an error", async () => {
     const resend = new ResendEmailAdapter({
       emails: { send: async () => ({ data: null, error: { message: "domain not verified", name: "validation_error" }, headers: null }) },

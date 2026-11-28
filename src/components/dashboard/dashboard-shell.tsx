@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { DashboardNav } from "./dashboard-nav";
 import { UserMenu } from "./user-menu";
+import { PAGE_WIDTH } from "./page-container";
 
 export interface DashboardShellProps {
   user: { name: string; email: string };
@@ -22,7 +23,7 @@ export function DashboardShell({ user, orgName, logoSrc, nav, children }: Dashbo
       <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-md">
         {/* Small screens: brand + account on one row, nav on its own row
             below, so every section stays visible without scrolling. */}
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:py-0">
+        <div className={`mx-auto flex ${PAGE_WIDTH} flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:px-6 sm:py-0 lg:px-8`}>
           <Link href={nav?.hrefs["/dashboard"] ?? "/dashboard"} className="shrink-0 font-heading font-semibold">
             <BrandMark orgLogo={logoSrc && orgName ? { src: logoSrc, alt: orgName } : null} />
           </Link>

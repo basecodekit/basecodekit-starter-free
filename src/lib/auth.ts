@@ -25,6 +25,7 @@ const MAX_NAME_LENGTH = 200;
  */
 const PASSKEY_RP_ID = new URL(APP_URL).hostname;
 
+
 export const auth = betterAuth({
   baseURL: APP_URL,
   // Better Auth defaults `appName` to "Better Auth" if unset. The two-factor

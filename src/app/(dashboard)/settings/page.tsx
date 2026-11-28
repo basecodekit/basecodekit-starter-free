@@ -37,6 +37,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 
 
 
+
   const { Settings } = DASHBOARD_VIEWS[dashboardLayout];
   return (
     <Settings

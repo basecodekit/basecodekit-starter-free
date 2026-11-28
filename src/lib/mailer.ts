@@ -24,6 +24,8 @@ export interface EmailMessage {
   to: string | string[];
   subject: string;
   react: ReactElement;
+  /** Where replies go, when not to `from` (a support request: the person who sent it). */
+  replyTo?: string;
 }
 
 export interface EmailAdapter {
@@ -55,7 +57,7 @@ export class SmtpEmailAdapter implements EmailAdapter {
 
   async send(message: EmailMessage): Promise<void> {
     const [html, text] = await Promise.all([render(message.react), render(message.react, { plainText: true })]);
-    await this.transport.sendMail({ from: message.from, to: message.to, subject: message.subject, html, text });
+    await this.transport.sendMail({ from: message.from, to: message.to, replyTo: message.replyTo, subject: message.subject, html, text });
   }
 }
 

@@ -5,12 +5,14 @@ import type { AccountViewProps } from "@/app/(dashboard)/account/types";
 import { DashboardShell, type DashboardShellProps } from "./dashboard-shell";
 import { OrgSettingsView, type OrgSettingsViewProps } from "@/app/(dashboard)/settings/settings-view";
 import { DashboardOverview, type DashboardOverviewProps } from "./overview";
+import { HelpView, type HelpViewProps } from "@/app/(dashboard)/help/help-view";
 
 export interface DashboardViews {
   Shell: ComponentType<DashboardShellProps>;
   Overview: ComponentType<DashboardOverviewProps>;
   Settings: ComponentType<OrgSettingsViewProps>;
   Account: ComponentType<AccountViewProps>;
+  Help: ComponentType<HelpViewProps>;
 }
 
 /**
@@ -26,5 +28,6 @@ export const DASHBOARD_VIEWS: Record<DashboardLayout, DashboardViews> = {
     Overview: DashboardOverview,
     Settings: OrgSettingsView,
     Account: AccountView,
+    Help: HelpView,
   },
 };

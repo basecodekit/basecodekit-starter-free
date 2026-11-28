@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 export const DASHBOARD_NAV = [
   { href: "/dashboard", label: "Overview" },
   { href: "/settings", label: "Settings" },
+  { href: "/help", label: "Help" },
 ] as const;
 
 export type DashboardHref = (typeof DASHBOARD_NAV)[number]["href"];

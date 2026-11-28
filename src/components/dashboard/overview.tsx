@@ -3,6 +3,7 @@ import { ButtonLink } from "@/components/ui";
 import type { ChecklistStep } from "@/core/onboarding/checklist";
 import type { OrgRole } from "@/db/models";
 import { GettingStarted } from "./getting-started";
+import { PAGE_CONTAINER } from "@/components/dashboard/page-container";
 
 const card = "rounded-xl border bg-card p-6 text-card-foreground shadow-card backdrop-blur-surface";
 const ORG_INTRO = "Everything here — your team and its settings — belongs to an organization.";
@@ -10,7 +11,7 @@ const ORG_INTRO = "Everything here — your team and its settings — belongs to
 /** Signed in, but in no organization yet. */
 export function CreateOrgPrompt({ createHref = "/settings" }: { createHref?: string }) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-10">
+    <main className={PAGE_CONTAINER}>
       <section className={`${card} max-w-xl`}>
         <h1 className="font-heading text-xl font-semibold">Welcome — let&apos;s set up your organization</h1>
         <p className="mt-2 text-sm text-muted-foreground">{ORG_INTRO} Create yours to get started.</p>
@@ -50,7 +51,7 @@ export function DashboardOverview({
 }: DashboardOverviewProps) {
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 py-10">
+    <main className={PAGE_CONTAINER}>
       <div>
         <h1 className="font-heading text-2xl font-semibold">Welcome back, {firstName}</h1>
         <p className="mt-1 text-sm text-muted-foreground">

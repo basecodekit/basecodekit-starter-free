@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { APP_URL } from "@/lib/env";
+import { supportConfig } from "@/config/support.config";
 import { needsEmailPassword } from "./helpers";
 
 /** Step 5.8: the signed-in shell and where each auth state is allowed to go. */
@@ -140,3 +141,18 @@ test("a new org's owner gets a getting-started checklist that links to each step
   await expect(page).toHaveURL("/settings?tab=members");
 });
 
+
+test("the help page links docs, shows what's new and has a contact form when one is set up", async ({ page }) => {
+  await signUp(page, { withOrg: false });
+  await page.goto("/dashboard");
+  await page.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "Help" }).click();
+  await expect(page).toHaveURL("/help");
+  await expect(page.getByRole("heading", { name: "Help", exact: true })).toBeVisible();
+  await expect(page.getByTestId("whats-new")).toContainText(supportConfig.whatsNew[0].title);
+  const contact = page.getByRole("region", { name: "Contact us" });
+  if (process.env.SUPPORT_EMAIL) {
+    await expect(contact.getByRole("button", { name: "Send message" })).toBeDisabled();
+  } else {
+    await expect(contact).toContainText("isn't set up yet");
+  }
+});

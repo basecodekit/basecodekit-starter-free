@@ -62,6 +62,10 @@ Two more RP ID/WebAuthn constraints worth knowing when configuring this per envi
 - The RP ID must be the origin's hostname exactly, or a *registrable domain suffix* of it (e.g. RP ID `yourapp.com` is valid for an app served from `app.yourapp.com`, but `yourapp.com` is never valid for an app served from a completely different domain). It can never include a scheme or port.
 - WebAuthn requires a secure context — `https://` in every environment except `http://localhost`. Staging/production must be served over HTTPS for passkeys to work at all.
 
+## Help page
+
+`/help` gives signed-in people your docs and status links, a "What's new" list and a contact form. Set the links and the list in `src/config/support.config.ts` (a `null` link is hidden). The form sends to `SUPPORT_EMAIL` through the same email provider as everything else, with Reply-To set to the person who wrote, so you answer from your own inbox; each person can send five messages an hour. With `SUPPORT_EMAIL` unset the form is hidden.
+
 ## Landing page and design system
 
 The home page is rendered from config, never edited directly:

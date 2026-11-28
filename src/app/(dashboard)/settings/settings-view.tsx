@@ -3,18 +3,22 @@ import { CreateOrgForm } from "./create-org-form";
 import { OrgDataSettings } from "./org-data-settings";
 import { OrgLogoSettings } from "./org-logo-settings";
 import { OrgSettingsClient } from "./org-settings-client";
+import { PAGE_CONTAINER } from "@/components/dashboard/page-container";
 
 /** Signed in, but in no organization yet. */
 export function CreateOrgView() {
   return (
-    <main className="mx-auto flex max-w-sm flex-1 flex-col justify-center gap-6 px-6 py-32">
-      <div>
-        <h1 className="text-xl font-semibold text-foreground">Create your organization</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          You don&apos;t belong to an organization yet. Create one to invite teammates.
-        </p>
+    <main className={PAGE_CONTAINER}>
+      {/* A short form reads best narrow, inside the shared container. */}
+      <div className="flex max-w-sm flex-col gap-6 py-16">
+        <div>
+          <h1 className="text-xl font-semibold text-foreground">Create your organization</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            You don&apos;t belong to an organization yet. Create one to invite teammates.
+          </p>
+        </div>
+        <CreateOrgForm />
       </div>
-      <CreateOrgForm />
     </main>
   );
 }
@@ -44,7 +48,7 @@ export function OrgSettingsView({
   members,
 }: OrgSettingsViewProps) {
   return (
-    <main className="mx-auto flex max-w-2xl flex-1 flex-col gap-8 px-6 py-16">
+    <main className={PAGE_CONTAINER}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold text-foreground">{orgName}</h1>
